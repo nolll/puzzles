@@ -11,12 +11,7 @@ public class Ece202616Tests : PuzzleTest<Ece202616>
     public void Part1_2() => Sut.Part1("BBRGGRRGBBRGGBRGBBRRBRRRBGGRRRBGBGGBBRGGRRGBBRGGBRGBBRRBRRRBGGRRRBGBGG").Should().Be(26);
 
     [Fact]
-    public void Part2()
-    {
-        const string input = "";
-
-        Sut.Part2(input).Should().Be(0);
-    }
+    public void Part2() => Sut.Part2("RRYGYBYG").Should().Be(1053);
 
     [Fact]
     public void Part3()

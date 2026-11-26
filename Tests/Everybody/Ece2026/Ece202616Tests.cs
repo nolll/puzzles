@@ -12,12 +12,7 @@ public class Ece202616Tests : PuzzleTest<Ece202616>
 
     [Fact]
     public void Part2() => Sut.Part2("RRYGYBYG").Should().Be(1053);
-
+    
     [Fact]
-    public void Part3()
-    {
-        const string input = "";
-
-        Sut.Part3(input).Should().Be(0);
-    }
+    public void Part3() => Sut.Part3("RRYGGYBBYG").Should().Be(135154);
 }

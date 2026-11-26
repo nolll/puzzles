@@ -3,7 +3,7 @@ using Pzl.Tools.Queues;
 
 namespace Pzl.Everybody.Puzzles.Ece2026;
 
-// Queue idea from Ok-Builder-2348 for part 3. Was going there, but not sure how
+// Queue idea from Ok-Builder-2348 for part 3. Was going there, but not sure how. Solved with brute force though, 1h 40 minutes
 [Name("The Sortcery")]
 public class Ece202616 : EverybodyEventPuzzle
 {

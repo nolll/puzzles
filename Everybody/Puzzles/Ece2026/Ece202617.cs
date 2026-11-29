@@ -17,7 +17,7 @@ public class Ece202617 : EverybodyEventPuzzle
         {
             if (grid.ReadValueAt(coord) == '.')
                 continue;
-            
+
             var adjCoords = grid.OrthogonalAdjacentCoordsTo(coord);
             foreach (var adj in adjCoords)
             {
@@ -31,7 +31,7 @@ public class Ece202617 : EverybodyEventPuzzle
         var start = new Coord(grid.XMin, grid.YMin);
         var end = new Coord(grid.XMax, grid.YMax);
         var cost = Bfs.BestCost(edges, start.Id, end.Id);
-        
+
         return cost;
     }
 
@@ -40,101 +40,74 @@ public class Ece202617 : EverybodyEventPuzzle
     {
         var grid = GridBuilder.BuildCharGrid(input);
         grid.TurnTo(GridDirection.Down);
-        
+
         var steps = 0;
 
         foreach (var coord in grid.Coords)
         {
             if (grid.ReadValueAt(coord) == '.')
                 continue;
-            
+
             steps += 4 - grid.OrthogonalAdjacentValuesTo(coord).Count(o => o == '#');
         }
 
         return steps;
     }
 
-    [Puzzle("")]
+    [Puzzle("d29aa42cda125ef62033ecda52d5d5f6")]
     public int Part3(string input)
     {
         var grid = GridBuilder.BuildCharGrid(input);
-        grid.TurnTo(GridDirection.Down);
         var start = new Coord(grid.XMin, grid.YMin);
         var end = new Coord(grid.XMax, grid.YMax);
-        var visitedEnd = false;
-        
+
+        var stepsRight = TraverseRight(grid, start, end);
+        var stepsLeft = TraverseLeft(grid, start, end);
+
+        return Math.Min(stepsRight, stepsLeft);
+    }
+    
+    private static int TraverseLeft(Grid<char> grid, Coord start, Coord end) => 
+        Traverse(grid, start, end, GridDirection.Right, GridDirection.Down, TurnLeft, TurnRight);
+
+    private static int TraverseRight(Grid<char> grid, Coord start, Coord end) => 
+        Traverse(grid, start, end, GridDirection.Down, GridDirection.Right, TurnRight, TurnLeft);
+
+    private static int Traverse(Grid<char> grid,
+        Coord start,
+        Coord end,
+        GridDirection startDir,
+        GridDirection endDir,
+        Action<Grid<char>> initTurn,
+        Action<Grid<char>> turn)
+    {
         var steps = 0;
-        //var coords = new HashSet<Coord>();
-        
-        while (grid.Coord != start || !visitedEnd)
+        grid.TurnTo(startDir);
+        grid.MoveTo(start);
+        while (true)
         {
-            //coords.Add(grid.Coord);
-            //Printr.Print(grid.Coord.Id, steps);
-            if (grid.Coord == end)
+            if (grid.Coord == end && grid.Direction == endDir)
                 break;
             
-            grid.TurnRight();
-            if (grid.TryMoveForward())
+            initTurn(grid);
+            for (var i = 0; i < 4; i++)
             {
-                if (grid.ReadValue() == '.')
+                var adjCoord = grid.Coord.Forward(grid.Direction);
+                var canMove = !grid.IsOutOfRange(adjCoord) && grid.ReadValueAt(adjCoord) != '.';
+                if (canMove)
                 {
-                    grid.MoveBackward();
+                    grid.MoveForward();
+                    break;
                 }
-                else
-                {
-                    continue;
-                }
-            }
-            
-            grid.TurnLeft();
-            if (grid.TryMoveForward())
-            {
-                if (grid.ReadValue() == '.')
-                {
-                    grid.MoveBackward();
-                }
-                else
-                {
-                    steps += 1;
-                    continue;
-                }
-            }
-            
-            grid.TurnLeft();
-            if (grid.TryMoveForward())
-            {
-                if (grid.ReadValue() == '.')
-                {
-                    grid.MoveBackward();
-                }
-                else
-                {
-                    steps += 2;
-                    continue;
-                }
-            }
-            
-            grid.TurnLeft();
-            if (grid.TryMoveForward())
-            {
-                if (grid.ReadValue() == '.')
-                {
-                    grid.MoveBackward();
-                }
-                else
-                {
-                    steps += 3;
-                }
-            }
 
-            steps += 1;
+                steps++;
+                turn(grid);
+            }
         }
-        
-        // grid.WriteValueAt(coords, 'O');
-        // Console.WriteLine();
-        // Console.WriteLine(grid.Print());
-        
-        return steps;
 
+        return steps + 1;
     }
+
+    private static void TurnLeft(Grid<char> grid) => grid.TurnLeft();
+    private static void TurnRight(Grid<char> grid) => grid.TurnRight();
 }

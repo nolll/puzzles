@@ -41,17 +41,7 @@ public class Ece202617 : EverybodyEventPuzzle
         var grid = GridBuilder.BuildCharGrid(input);
         grid.TurnTo(GridDirection.Down);
 
-        var steps = 0;
-
-        foreach (var coord in grid.Coords)
-        {
-            if (grid.ReadValueAt(coord) == '.')
-                continue;
-
-            steps += 4 - grid.OrthogonalAdjacentValuesTo(coord).Count(o => o == '#');
-        }
-
-        return steps;
+        return GetPerimeterLength(grid);
     }
 
     [Puzzle("d29aa42cda125ef62033ecda52d5d5f6")]
@@ -61,35 +51,27 @@ public class Ece202617 : EverybodyEventPuzzle
         var start = new Coord(grid.XMin, grid.YMin);
         var end = new Coord(grid.XMax, grid.YMax);
 
-        var stepsRight = TraverseRight(grid, start, end);
-        var stepsLeft = TraverseLeft(grid, start, end);
+        var total = GetPerimeterLength(grid);
+        var traversed = Traverse(grid, start, end);
 
-        return Math.Min(stepsRight, stepsLeft);
+        return Math.Min(traversed, total - traversed);
     }
     
-    private static int TraverseLeft(Grid<char> grid, Coord start, Coord end) => 
-        Traverse(grid, start, end, GridDirection.Right, GridDirection.Down, TurnLeft, TurnRight);
+    private static int GetPerimeterLength(Grid<char> grid) => grid.Coords
+        .Where(coord => grid.ReadValueAt(coord) != '.')
+        .Sum(coord => 4 - grid.OrthogonalAdjacentValuesTo(coord).Count(o => o == '#'));
 
-    private static int TraverseRight(Grid<char> grid, Coord start, Coord end) => 
-        Traverse(grid, start, end, GridDirection.Down, GridDirection.Right, TurnRight, TurnLeft);
-
-    private static int Traverse(Grid<char> grid,
-        Coord start,
-        Coord end,
-        GridDirection startDir,
-        GridDirection endDir,
-        Action<Grid<char>> initTurn,
-        Action<Grid<char>> turn)
+    private static int Traverse(Grid<char> grid, Coord start, Coord end)
     {
         var steps = 0;
-        grid.TurnTo(startDir);
+        grid.TurnTo(GridDirection.Down);
         grid.MoveTo(start);
         while (true)
         {
-            if (grid.Coord == end && grid.Direction == endDir)
+            if (grid.Coord == end && grid.Direction == GridDirection.Right)
                 break;
             
-            initTurn(grid);
+            grid.TurnRight();
             for (var i = 0; i < 4; i++)
             {
                 var adjCoord = grid.Coord.Forward(grid.Direction);
@@ -101,13 +83,10 @@ public class Ece202617 : EverybodyEventPuzzle
                 }
 
                 steps++;
-                turn(grid);
+                grid.TurnLeft();
             }
         }
 
         return steps + 1;
     }
-
-    private static void TurnLeft(Grid<char> grid) => grid.TurnLeft();
-    private static void TurnRight(Grid<char> grid) => grid.TurnRight();
 }

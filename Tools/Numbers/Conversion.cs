@@ -70,4 +70,40 @@ public static class Conversion
 
         return result;
     }
+    
+    public static long FromBaseX(string number, int radix)
+    {
+        const string digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        if (radix < 2 || radix > digits.Length)
+            throw new ArgumentException("The radix must be >= 2 and <= " + digits.Length);
+
+        if (string.IsNullOrEmpty(number))
+            return 0;
+        
+        number = number.ToUpperInvariant();
+
+        long result = 0;
+        long multiplier = 1;
+        for (var i = number.Length - 1; i >= 0; i--)
+        {
+            var c = number[i];
+            if (i == 0 && c == '-')
+            {
+                result = -result;
+                break;
+            }
+
+            var digit = digits.IndexOf(c);
+            if (digit == -1)
+                throw new ArgumentException(
+                    "Invalid character in the arbitrary numeral system number",
+                    nameof(number));
+
+            result += digit * multiplier;
+            multiplier *= radix;
+        }
+
+        return result;
+    }
 }

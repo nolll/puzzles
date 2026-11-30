@@ -43,8 +43,9 @@ public static class Conversion
         return roman.ToString();
     }
     
-    public static string ToBaseX(long v, int radix, string digits)
+    public static string ToBaseX(long v, int radix)
     {
+        const string digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^";
         const int bitsInLong = 64;
         
         if (radix < 2 || radix > digits.Length)

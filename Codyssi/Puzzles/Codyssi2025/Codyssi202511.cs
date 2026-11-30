@@ -45,6 +45,5 @@ public class Codyssi202511 : CodyssiPuzzle
         return d;
     }
 
-    private static string ToBase68(long v) => 
-        Conversion.ToBaseX(v, 68, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^");
+    private static string ToBase68(long v) => Conversion.ToBaseX(v, 68);
 }

@@ -16,8 +16,7 @@ public class Codyssi202403 : CodyssiPuzzle
     [Puzzle("b1273b880eaaf6e24e986fdcdd291ef9")]
     public string Part3(string input) => ToBase65(CalculateSum(input));
 
-    private static string ToBase65(long v) => 
-        Conversion.ToBaseX(v, 65, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#");
+    private static string ToBase65(long v) => Conversion.ToBaseX(v, 65);
     
     private static long ParseLine((string v, int b) line) => ParseLine(line.v, line.b);
     private static long ParseLine(string v, int b) => Convert.ToInt32(v, b);

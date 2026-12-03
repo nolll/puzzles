@@ -15,28 +15,27 @@ public class Aoc202603 : AocPuzzle
     private static int Solve(string input, bool enableRotations)
     {
         var grid = GridBuilder.BuildCharGrid(input);
-        return grid.Coords.Aggregate(0, (current, coord) => CountSquares(enableRotations, coord, grid, current));
+        return grid.Coords.Sum(o => CountSquares(grid, o, enableRotations));
     }
 
-    private static int CountSquares(bool enableRotations, Coord coord, Grid<char> grid, int count)
+    private static int CountSquares(Grid<char> grid, Coord coord, bool enableRotations)
     {
         var size = 1;
+        var count = 0;
             
-        while (true)
+        while (!grid.IsOutOfRange(coord.Add(size, size)))
         {
             var rotations = enableRotations ? size : 1;
             for (var offset = 0; offset < rotations; offset++)
             {
-                var corners = GetCorners(coord, offset, size);
-                if (IsOutOfRange(grid, corners))
-                    return count;
-                    
-                if (IsSquare(grid, corners))
+                if (IsSquare(grid, GetCorners(coord, offset, size)))
                     count++;
             }
                 
             size++;
         }
+
+        return count;
     }
 
     private static Coord[] GetCorners(Coord coord, int rotationOffset, int size) =>
@@ -47,6 +46,5 @@ public class Aoc202603 : AocPuzzle
         new(coord.X, coord.Y + size - rotationOffset)
     ];
 
-    private static bool IsOutOfRange(Grid<char> grid, Coord[] corners) => corners.Any(grid.IsOutOfRange);
     private static bool IsSquare(Grid<char> grid, Coord[] corners) => corners.All(o => grid.ReadValueAt(o) == '#');
 }

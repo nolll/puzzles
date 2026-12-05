@@ -39,7 +39,7 @@ public class Aoc201611 : AocPuzzle
         {
             if (facility.ShouldMoveUp)
             {
-                var itemCombinations = CombinationGenerator.GetUniqueCombinationsMaxSize(facility.Floors[facility.ElevatorFloor].Items, 2);
+                var itemCombinations = Combinations.GetSubsetsUpTo(facility.Floors[facility.ElevatorFloor].Items, 2);
                 var oldFloor = facility.ElevatorFloor;
                 var newFloor = oldFloor + 1;
                 foreach (var combination in itemCombinations)

@@ -66,7 +66,7 @@ public class Ecs0201 : EverybodyStoryPuzzle
         var worst = int.MaxValue;
         var best = int.MinValue;
         var allSlots = Enumerable.Range(1, slotCount).ToList();
-        var combinations = PermutationGenerator.GetPermutations(allSlots, tokenRules.Length);
+        var combinations = Combinations.GetArrangementsOfSize(allSlots, tokenRules.Length);
 
         foreach (var slots in combinations)
         {

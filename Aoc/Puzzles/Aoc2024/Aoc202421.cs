@@ -46,7 +46,7 @@ public class Aoc202421 : AocPuzzle
         foreach (var (x, y) in ("A" + code).Zip(code)) 
             options.Add(seqs[(x, y)]);
 
-        return CombinationGenerator.CartesianProduct(options).Select(o => string.Concat(o)).ToList();
+        return Combinations.CartesianProduct(options).Select(o => string.Concat(o)).ToList();
     }
 
     private static long ComputeLength(Dictionary<(string seq, int depth), long> cache, string seq, int depth)

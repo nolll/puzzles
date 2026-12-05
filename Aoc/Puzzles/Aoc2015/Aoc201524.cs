@@ -28,7 +28,7 @@ public class Aoc201524 : AocPuzzle
         var count = 1;
         while(count < presents.Count)
         {
-            var combinations = CombinationGenerator.GetUniqueCombinationsFixedSize(presents, count);
+            var combinations = Combinations.GetSubsetsOfSize(presents, count);
             var valid = combinations.Where(o => o.Sum() == partitionSum).ToList();
             if (valid.Count > 0)
                 return valid;

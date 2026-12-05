@@ -36,7 +36,7 @@ public class Aoc201907 : AocPuzzle
 
     private long GetMaxThrust(string memory, int[] phases)
     {
-        var sequences = PermutationGenerator.GetPermutations(phases);
+        var sequences = Combinations.GetArrangements(phases);
         long highestThrust = 0;
         foreach (var sequence in sequences)
         {

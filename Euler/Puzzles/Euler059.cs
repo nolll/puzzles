@@ -17,7 +17,7 @@ public class Euler059 : EulerPuzzle
         .Select(int.Parse)
         .Select(o => (char)o));
 
-    private static string[] GenerateKeys() => PermutationGenerator.GetPermutations(Chars.ToCharArray(), 3)
+    private static string[] GenerateKeys() => Combinations.GetArrangementsOfSize(Chars.ToCharArray(), 3)
         .Select(o => string.Concat(o))
         .ToArray();
 

@@ -29,7 +29,7 @@ public class Aoc202510 : AocPuzzle
 
     private static IEnumerable<List<int[]>> FindCombinations(string initialState, string to, int[][] buttons)
     {
-        var combinations = CombinationGenerator.GetUniqueCombinationsAnySize(buttons);
+        var combinations = Combinations.GetSubsets(buttons);
         foreach (var combination in combinations)
         {
             var state = initialState.Select(o => o == '#').ToArray();
@@ -48,7 +48,7 @@ public class Aoc202510 : AocPuzzle
 
     private static IEnumerable<(int[] pattern, long cost)> GetPatterns(int[][] buttons, int size)
     {
-        var combinations = CombinationGenerator.GetUniqueCombinationsAnySize(buttons);
+        var combinations = Combinations.GetSubsets(buttons);
         combinations.Add([]);
         foreach (var combination in combinations)
         {

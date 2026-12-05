@@ -14,7 +14,7 @@ public class Euler041 : EulerPuzzle
         for (var x = 9; x >= 1; x--)
         {
             var numbers = Enumerable.Range(1, x).ToList();
-            var combinations = PermutationGenerator.GetPermutations(numbers);
+            var combinations = Combinations.GetArrangements(numbers);
 
             foreach (var combination in combinations)
             {

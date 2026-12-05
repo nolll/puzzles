@@ -25,7 +25,7 @@ public class Euler051 : EulerPuzzle
 
             for (var replacementCount = 1; replacementCount < chars.Length; replacementCount++)
             {
-                var permutations = CombinationGenerator.GetUniqueCombinationsFixedSize(slots, replacementCount);
+                var permutations = Combinations.GetSubsetsOfSize(slots, replacementCount);
                 foreach (var positionsToReplace in permutations)
                 {
                     var primes = new HashSet<int>();

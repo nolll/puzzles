@@ -23,7 +23,7 @@ public class Aquaq26 : AquaqPuzzle
             var untouchedChars = digits[..^numChars];
             var charsToMove = digits.Substring(digits.Length - numChars, numChars);
             var positions = Enumerable.Range(0, charsToMove.Length).ToArray();
-            var largerNumbers = PermutationGenerator.GetPermutations(positions, positions.Length)
+            var largerNumbers = Combinations.GetArrangementsOfSize(positions, positions.Length)
                 .Select(o => o.Select(p => charsToMove[p]))
                 .Select(o => BigInteger.Parse($"{untouchedChars}{string.Concat(o)}"))
                 .Where(o => o > input).ToList();

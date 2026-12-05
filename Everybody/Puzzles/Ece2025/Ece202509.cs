@@ -18,7 +18,7 @@ public class Ece202509 : EverybodyEventPuzzle
     public int Part3(string input)
     {
         var ducks = ParseDucks(input);
-        var pairs = CombinationGenerator.GetUniqueCombinationsFixedSize(ducks.ToList(), 2).ToList();
+        var pairs = Combinations.GetSubsetsOfSize(ducks.ToList(), 2).ToList();
         foreach (var duck in ducks)
         {
             foreach (var pair in pairs)
@@ -74,7 +74,7 @@ public class Ece202509 : EverybodyEventPuzzle
         foreach (var duck in ducks)
         {
             var possibleParents = ducks.Where(o => o.Dna != duck.Dna).ToList();
-            var combinations = CombinationGenerator.GetUniqueCombinationsFixedSize(possibleParents, 2);
+            var combinations = Combinations.GetSubsetsOfSize(possibleParents, 2);
             foreach (var combination in combinations)
             {
                 var p1 = combination.First();

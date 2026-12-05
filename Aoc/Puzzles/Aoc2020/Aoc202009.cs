@@ -49,7 +49,7 @@ public class Aoc202009 : AocPuzzle
     }
 
     private static bool IsSumOfTwoNumbers(long target, IList<long> numbers) =>
-        PermutationGenerator.GetPermutations(numbers, 2).Any(o => o.Sum() == target);
+        Combinations.GetArrangementsOfSize(numbers, 2).Any(o => o.Sum() == target);
 
     private static List<long> Parse(string input) =>
         input.Split(LineBreaks.Single).Select(long.Parse).ToList();

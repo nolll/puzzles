@@ -25,7 +25,7 @@ public class Ece202619 : EverybodyEventPuzzle
         var (input1, input2) = input.Split(LineBreaks.Double);
         var grid1 = GridBuilder.BuildCharGrid(input1);
 
-        var combinations = PermutationGenerator.GetPermutations(['C', 'M', 'Y', 'K']).Select(o => o.ToArray());
+        var combinations = Combinations.GetArrangements(['C', 'M', 'Y', 'K']).Select(o => o.ToArray());
         var best = 0L;
 
         foreach (var combination in combinations)

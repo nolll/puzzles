@@ -19,7 +19,7 @@ public class Aoc201513 : AocPuzzle
     {
         var guests = ParseGuests(input, includeMe);
         var names = guests.Keys;
-        var nameLists = PermutationGenerator.GetPermutations([.. names]);
+        var nameLists = Combinations.GetArrangements([.. names]);
         var happiness = nameLists.Select(nl => CalculateHappiness([.. nl.Select(p => guests[p])]));
 
         return happiness.Max();

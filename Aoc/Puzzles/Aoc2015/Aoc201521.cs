@@ -136,7 +136,7 @@ public class Aoc201521 : AocPuzzle
     {
         var combinations = new List<List<RpgProperty>> { new() };
         combinations.AddRange(_rings.Select(ring => new List<RpgProperty> { ring }));
-        combinations.AddRange(PermutationGenerator.GetPermutations(_rings, 2).Select(o => o.ToList()).ToList());
+        combinations.AddRange(Combinations.GetArrangementsOfSize(_rings, 2).Select(o => o.ToList()).ToList());
         return combinations;
     }
 

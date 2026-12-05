@@ -18,5 +18,5 @@ public class Aoc202001 : AocPuzzle
     private static IEnumerable<int> Parse(string input) => input.Split(LineBreaks.Single).Select(int.Parse);
 
     private static IEnumerable<int> FindNumbersThatAddUpTo(IEnumerable<int> numbers, int target, int numbersToFind) => 
-        PermutationGenerator.GetPermutations([.. numbers], numbersToFind).First(o => o.Sum() == target);
+        Combinations.GetArrangementsOfSize([.. numbers], numbersToFind).First(o => o.Sum() == target);
 }

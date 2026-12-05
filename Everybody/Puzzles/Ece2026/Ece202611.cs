@@ -131,7 +131,7 @@ public class Ece202611 : EverybodyEventPuzzle
         {
             var crystalPortals = indexes.Select(index => portals[index]).ToList();
 
-            var portalPairs = CombinationGenerator.GetGroupsOfSize(crystalPortals, 2).ToList();
+            var portalPairs = Combinations.GetPartitions(crystalPortals, 2).ToList();
             possibleCrystalPositions.Add(portalPairs);
         }
 

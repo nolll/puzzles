@@ -72,7 +72,7 @@ public class Aoc201509 : AocPuzzle
     }
 
     private static List<List<string>> GetRoutes(IList<string> locations) =>
-        PermutationGenerator.GetPermutations(locations).Select(o => o.ToList()).ToList();
+        Combinations.GetArrangements(locations).Select(o => o.ToList()).ToList();
 
     private static IList<string> GetLocations(IList<Distance> distances)
     {

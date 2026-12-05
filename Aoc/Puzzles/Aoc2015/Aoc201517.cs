@@ -17,7 +17,7 @@ public class Aoc201517 : AocPuzzle
         [.. input.Split(LineBreaks.Single).Select((o, index) => new Container(index, int.Parse(o)))];
 
     public IEnumerable<List<Container>> GetCombinations(string input, int targetVolume) =>
-        CombinationGenerator.GetUniqueCombinationsAnySize(Parse(input))
+        Combinations.GetSubsets(Parse(input))
             .Where(o => o.Sum(c => c.Volume) == targetVolume);
 
     private IEnumerable<List<Container>> GetCombinationsWithLeastContainers(string input, int targetVolume)

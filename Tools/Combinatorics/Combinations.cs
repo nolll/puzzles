@@ -1,14 +1,14 @@
 namespace Pzl.Tools.Combinatorics;
 
-public static class CombinationGenerator
+public static class Combinations
 {
-    public static List<List<T>> GetUniqueCombinationsAnySize<T>(IList<T> list)
+    public static List<List<T>> GetSubsets<T>(IList<T> list)
     {
         var result = new List<List<T>> { new() };
         result.Last().Add(list[0]);
         if (list.Count == 1)
             return result;
-        var tailCombos = GetUniqueCombinationsAnySize(list.Skip(1).ToList());
+        var tailCombos = GetSubsets(list.Skip(1).ToList());
         tailCombos.ForEach(combo =>
         {
             result.Add([..combo]);
@@ -18,7 +18,7 @@ public static class CombinationGenerator
         return result;
     }
 
-    public static IEnumerable<List<T>> GetUniqueCombinationsFixedSize<T>(IList<T> list, int size)
+    public static IEnumerable<List<T>> GetSubsetsOfSize<T>(IList<T> list, int size)
     {
         var n = list.Count;
         var result = new int[size];
@@ -44,26 +44,25 @@ public static class CombinationGenerator
         }
     }
 
-    public static IEnumerable<List<T>> GetUniqueCombinationsMaxSize<T>(IList<T> list, int size)
+    public static IEnumerable<List<T>> GetSubsetsUpTo<T>(IList<T> list, int maxSize)
     {
         var result = new List<List<T>> { new() };
         result.Last().Add(list[0]);
         if (list.Count == 1)
             return result;
-        var tailCombos = GetUniqueCombinationsAnySize(list.Skip(1).ToList());
+        var tailCombos = GetSubsets(list.Skip(1).ToList());
         tailCombos.ForEach(combo =>
         {
             result.Add([..combo]);
             combo.Add(list[0]);
             result.Add([..combo]);
         });
-        return result.Where(o => o.Count <= size);
+        return result.Where(o => o.Count <= maxSize);
     }
 
-    public static IEnumerable<IList<T>> GetCombinationsFixedSize<T>(IList<T> list, int size) => 
-        GetCombinationsFixedSizeRecursive(new List<T>(), list, size, 0);
+    public static IEnumerable<IList<T>> GetSequences<T>(IList<T> list, int size) => GetSequences(new List<T>(), list, size, 0);
 
-    private static IEnumerable<IList<T>> GetCombinationsFixedSizeRecursive<T>(IList<T> accList, IList<T> list, int size, int i)
+    private static IEnumerable<IList<T>> GetSequences<T>(IList<T> accList, IList<T> list, int size, int i)
     {
         var e = new List<IList<T>>();
 
@@ -76,7 +75,7 @@ public static class CombinationGenerator
         foreach (var item in list)
         {
             e.AddRange(
-                GetCombinationsFixedSizeRecursive<T>(
+                GetSequences<T>(
                     accList.Concat(new List<T> { item }).ToList(), list, size, i + 1));
         }
 
@@ -96,7 +95,7 @@ public static class CombinationGenerator
         );
     }
     
-    public static IEnumerable<List<List<T>>> GetGroupsOfSize<T>(List<T> items, int groupSize)
+    public static IEnumerable<List<List<T>>> GetPartitions<T>(List<T> items, int groupSize)
     {
         if (items.Count == 0)
         {
@@ -107,13 +106,30 @@ public static class CombinationGenerator
         var first = items[0];
         var rest = items.Skip(1).ToList();
         
-        foreach (var others in GetCombinationsFixedSize(rest, groupSize - 1))
+        foreach (var others in GetSequences(rest, groupSize - 1))
         {
             List<T> currentGroup = [first, ..others];
             var remaining = rest.Where(x => !others.Contains(x)).ToList();
 
-            foreach (var subGrouping in GetGroupsOfSize(remaining, groupSize))
+            foreach (var subGrouping in GetPartitions(remaining, groupSize))
                 yield return [currentGroup, .. subGrouping];
         }
+    }
+    
+    public static IList<IEnumerable<T>> GetArrangements<T>(IList<T> list) => [.. GetArrangementsOfSize(list, list.Count)];
+    
+    public static IEnumerable<IEnumerable<T>> GetArrangementsOfSize<T>(IList<T> list, int length)
+    {
+        if (length <= 0) return [];
+        if (length == 1) return list.Select(t => new[] { t });
+        return GetArrangementsOfSize(list, length - 1).SelectMany(t => list.Where(e => !t.Contains(e)), (t1, t2) => t1.Concat([t2]));
+    }
+
+    public static IEnumerable<IEnumerable<T>> GetArrangementsUpTo<T>(IList<T> list, int maxLength)
+    {
+        yield return Enumerable.Empty<T>();
+        for (var length = 1; length <= maxLength; length++)
+            foreach (var arrangement in GetArrangementsOfSize(list, length))
+                yield return arrangement;
     }
 }

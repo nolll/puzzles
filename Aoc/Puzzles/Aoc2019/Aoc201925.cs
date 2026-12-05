@@ -92,7 +92,7 @@ public class Aoc201925 : AocPuzzle
 
         var commands = inv.Select(i => $"drop {i}").ToList();
 
-        var permutations = CombinationGenerator.GetUniqueCombinationsMaxSize(inv, inv.Length);
+        var permutations = Combinations.GetSubsetsUpTo(inv, inv.Length);
         foreach (var perm in permutations)
         {
             commands.AddRange(perm.Select(i => $"take {i}"));

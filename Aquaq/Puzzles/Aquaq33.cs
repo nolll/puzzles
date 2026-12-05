@@ -59,7 +59,7 @@ public class Aquaq33 : AquaqPuzzle
             {
                 if (!comboCache.TryGetValue(comboLength, out var combos))
                 {
-                    combos = [.. CombinationGenerator.GetCombinationsFixedSize([.. _allScores], comboLength)];
+                    combos = [.. Combinations.GetSequences([.. _allScores], comboLength)];
                     comboCache.Add(comboLength, combos);
                 }
 

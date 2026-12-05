@@ -40,7 +40,7 @@ public class Euler060 : EulerPuzzle
 
     private bool IsValid(int[] values)
     {
-        var isValid = PermutationGenerator.GetPermutations(values, 2)
+        var isValid = Combinations.GetArrangementsOfSize(values, 2)
             .All(o => IsPairPrime(o.ToArray()));
 
         _cache.Add(values, isValid);

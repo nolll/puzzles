@@ -1,4 +1,3 @@
-using System.Collections;
 using Pzl.Common;
 using Pzl.Tools.Grids.Grids2d;
 using Pzl.Tools.HashSets;
@@ -26,15 +25,13 @@ public class Aoc202606 : AocPuzzle
         var nodes = GetNodes(input);
         var path = GetDiagonalPath(nodes);
         var grid = new Grid<int>(path.Count, path.Count);
+        
         var distance = 0;
-
-        var toQueue = new HashSet<Coord>();
+        
         foreach (var id in path)
         {
             var coord = new Coord(distance, distance);
             grid.WriteValueAt(coord, id);
-            var adj = grid.OrthogonalAdjacentCoords.Where(o => grid.ReadValueAt(o) == 0);
-            toQueue.AddRange(adj);
             distance++;
         }
         
@@ -42,13 +39,13 @@ public class Aoc202606 : AocPuzzle
 
         for (var x = 1; x < grid.Width; x += 2)
         {
-            var top = new Coord(x, 0);
-            var topDir = GridDirection.Right;
+            var coord = new Coord(x, 0);
+            var dir = GridDirection.Right;
             
-            while (!grid.IsOutOfRange(top))
+            while (!grid.IsOutOfRange(coord))
             {
                 var candidates = new List<int>();
-                var requiredNeighbors = grid.OrthogonalAdjacentValuesTo(top).Where(o => o != 0).ToList();
+                var requiredNeighbors = grid.OrthogonalAdjacentValuesTo(coord).Where(o => o != 0).ToList();
                 foreach (var node in nodes)
                 {
                     if (seen.Contains(node.Key))
@@ -60,21 +57,21 @@ public class Aoc202606 : AocPuzzle
                 
                 var v = candidates.First();
                 seen.Add(v);
-                grid.WriteValueAt(top, v);
-                top = top.Forward(topDir);
-                topDir = topDir == GridDirection.Right ? GridDirection.Down : GridDirection.Right;
+                grid.WriteValueAt(coord, v);
+                coord = coord.Forward(dir);
+                dir = dir == GridDirection.Right ? GridDirection.Down : GridDirection.Right;
             }
         }
 
         for (var y = 1; y < grid.Height; y += 2)
         {
-            var bottom = new Coord(0, y);
-            var bottomDir = GridDirection.Down;
+            var coord = new Coord(0, y);
+            var dir = GridDirection.Down;
             
-            while (!grid.IsOutOfRange(bottom))
+            while (!grid.IsOutOfRange(coord))
             {
                 var candidates = new List<int>();
-                var requiredNeighbors = grid.OrthogonalAdjacentValuesTo(bottom).Where(o => o != 0).ToList();
+                var requiredNeighbors = grid.OrthogonalAdjacentValuesTo(coord).Where(o => o != 0).ToList();
                 foreach (var node in nodes)
                 {
                     if (seen.Contains(node.Key))
@@ -85,12 +82,20 @@ public class Aoc202606 : AocPuzzle
                 }
                 var v = candidates.First();
                 seen.Add(v);
-                grid.WriteValueAt(bottom, v);
-                bottom = bottom.Forward(bottomDir);
-                bottomDir = bottomDir == GridDirection.Right ? GridDirection.Down : GridDirection.Right;
+                grid.WriteValueAt(coord, v);
+                coord = coord.Forward(dir);
+                dir = dir == GridDirection.Right ? GridDirection.Down : GridDirection.Right;
             }
         }
         
+        grid = RotateGrid(orientationCoords, grid);
+        var targetIdPos = TransposeTarget(searchFor ?? 2026, grid, orientationCoords[0]);
+        return targetIdPos.Id;
+    }
+
+    private Grid<int> RotateGrid(Coord[] orientationCoords, Grid<int> grid)
+    {
+        var rotated = grid.Clone();
         var id1Pos = orientationCoords[0];
         var id2Pos = orientationCoords[1];
         var id3Pos = orientationCoords[2];
@@ -100,31 +105,34 @@ public class Aoc202606 : AocPuzzle
 
         for (var i = 0; i < 4; i++)
         {
-            if (CheckRotation(grid, id2Dist, id3Dist))
+            if (CheckRotation(rotated, id2Dist, id3Dist))
                 break;
 
-            grid = grid.FlipHorizontal();
-            if (CheckRotation(grid, id2Dist, id3Dist))
+            rotated = rotated.FlipHorizontal();
+            if (CheckRotation(rotated, id2Dist, id3Dist))
                 break;
 
-            grid = grid.FlipHorizontal();
+            rotated = rotated.FlipHorizontal();
             
-            grid = grid.FlipVertical();
-            if (CheckRotation(grid, id2Dist, id3Dist))
+            rotated = rotated.FlipVertical();
+            if (CheckRotation(rotated, id2Dist, id3Dist))
                 break;
             
-            grid = grid.FlipVertical();
+            rotated = rotated.FlipVertical();
 
-            grid = grid.RotateRight();
+            rotated = rotated.RotateRight();
         }
-        
-        var targetIdPos = grid.FindCoords(searchFor ?? 2026).First();
-        var id1ActualPos = grid.FindCoords(1).First();
-        var dist = new Coord(id1ActualPos.X - id1Pos.X, id1ActualPos.Y - id1Pos.Y);
 
-        targetIdPos = new Coord(targetIdPos.X - dist.X, targetIdPos.Y - dist.Y);
-        
-        return targetIdPos.Id;
+        return rotated;
+    }
+
+    private static Coord TransposeTarget(int searchFor, Grid<int> grid, Coord requiredId1Pos)
+    {
+        var targetIdPos = grid.FindCoords(searchFor).First();
+        var id1ActualPos = grid.FindCoords(1).First();
+        var diff = new Coord(id1ActualPos.X - requiredId1Pos.X, id1ActualPos.Y - requiredId1Pos.Y);
+
+        return new Coord(targetIdPos.X - diff.X, targetIdPos.Y - diff.Y);
     }
 
     private bool CheckRotation(Grid<int> grid, Coord id2Dist, Coord id3Dist)

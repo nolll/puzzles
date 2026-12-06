@@ -13,6 +13,9 @@ public static class Dijkstra
 
     public static List<string> BestPath(IEnumerable<GraphEdge> edges, string source, List<string> targets) => 
         BestPath(Graph.GetNodes(edges), source, targets);
+    
+    public static List<string> BestPath(Dictionary<string, GraphNode> nodes, string source, string target) => 
+        BestPath(nodes, source, [target]);
 
     public static List<List<string>> BestPaths(List<GraphEdge> edges, string source, List<string> targets) => 
         BestPaths(Graph.GetNodes(edges), source, targets).paths;
@@ -35,7 +38,7 @@ public static class Dijkstra
         return targets.Min(o => costs[o]);
     }
 
-    private static List<string> BestPath(Dictionary<string, GraphNode> nodes, string source, List<string> targets)
+    public static List<string> BestPath(Dictionary<string, GraphNode> nodes, string source, List<string> targets)
     {
         var (costs, parents) = Search(nodes, source);
         var best = targets.MinBy(o => costs[o]);

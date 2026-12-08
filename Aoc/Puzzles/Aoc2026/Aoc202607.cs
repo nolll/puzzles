@@ -43,7 +43,6 @@ public class Aoc202607 : AocPuzzle
     [Puzzle("")]
     public string Part2(string input)
     {
-        return "";
         var lines = input.Split(LineBreaks.Single).ToHashSet();
         var dict = new Dictionary<string, Coord>();
         

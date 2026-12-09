@@ -15,6 +15,11 @@ public class Grid<T> where T : struct
     public int YMin { get; private set; }
     public int YMax { get; private set; }
 
+    public Coord TopRight => new(XMax, YMin);
+    public Coord BottomRight => new(XMax, YMax);
+    public Coord BottomLeft => new(XMin, YMax);
+    public Coord TopLeft => new(XMin, YMin);
+
     public GridDirection Direction { get; private set; }
     public Coord Coord { get; private set; }
     public Coord StartCoord { get; }
@@ -175,6 +180,7 @@ public class Grid<T> where T : struct
     public IList<T> AllAdjacentValues => AllAdjacentCoordsTo(Coord).Select(ReadValueAt).ToList();
     public IList<T> AllAdjacentValuesTo(Coord coord) => AllAdjacentCoordsTo(coord).Select(ReadValueAt).ToList();
     public IList<Coord> AllAdjacentCoords => AllAdjacentCoordsTo(Coord);
+
     public IList<Coord> AllAdjacentCoordsTo(Coord coord) => AllPossibleAdjacentCoordsTo(coord).Where(o => !IsOutOfRange(o)).ToList();
     private IEnumerable<Coord> AllPossibleAdjacentCoordsTo(Coord coord) => coord.AllAdjacent();
 

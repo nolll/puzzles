@@ -1,7 +1,5 @@
-using System.Collections;
 using Pzl.Common;
 using Pzl.Tools.Grids.Grids2d;
-using Pzl.Tools.HashSets;
 
 namespace Pzl.Aoc.Puzzles.Aoc2026;
 
@@ -16,24 +14,19 @@ public class Aoc202609 : AocPuzzle
         return CalculateTime(grid);
     }
 
-    [Puzzle("")]
+    [Puzzle("b250a5d8d01e69f2e717987a7fcbfaf7")]
     public long Part2(string input)
     {
-        return 0;
         var grid = GridBuilder.BuildCharGrid(input, '#');
-        grid = FillObvious(grid);
-        var p1 = grid.Print();
-        var time = GetScore(grid);
-        return time;
+        grid = FillAll(grid);
+        return CalculateTime(grid);
     }
 
     private Grid<char> FillObvious(Grid<char> grid)
     {
         var changed = true;
-        var hasBroken = true;
-        while (changed && hasBroken)
+        while (changed)
         {
-            hasBroken = false;
             changed = false;
 
             foreach (var coord in grid.Coords)
@@ -41,8 +34,6 @@ public class Aoc202609 : AocPuzzle
                 var v = grid.ReadValueAt(coord);
                 if (v != '.')
                     continue;
-
-                hasBroken = true;
 
                 var c = GetChar(grid, coord);
                 if (c == '.')
@@ -55,63 +46,57 @@ public class Aoc202609 : AocPuzzle
 
         return grid;
     }
-
-    private long GetScore(Grid<char> grid)
+    
+    private Grid<char> FillAll(Grid<char> grid)
     {
-        var start = grid.TopLeft;
-        var totalSteps = grid.Width * grid.Height - grid.Values.Count(o => o == '#');
-        
-        var queue = new Queue<(Coord, GridDirection, int, HashSet<Coord>, long)>();
-        queue.Enqueue((start.Right(), GridDirection.Right, 1, [], CalculateTime(start, grid.ReadValueAt(start))));
-        // var maxSteps = 0;
-        
-        while (queue.Count > 0)
+        while (grid.Values.Any(o => o == '.'))
         {
-            var (coord, dir, steps, seen, score) = queue.Dequeue();
-            
-            // if(steps > maxSteps)
-            // {
-            //     maxSteps = steps;
-            //     Console.WriteLine(maxSteps);
-            // }
+            grid = FillObvious(grid);
 
-            if (coord == start && steps == totalSteps)
-                return score;
+            foreach (var coord in grid.Coords)
+            {
+                var v = grid.ReadValueAt(coord);
+                if (v != '.')
+                    continue;
 
-            var v = grid.ReadValueAt(coord);
-            if (v != '.')
-            {
-                var newdir = GetDirection(dir, v);
-                var newCoord = coord.Forward(newdir);
-                if (!seen.Contains(newCoord))
-                {
-                    var newScore = CalculateTime(coord, v);
-                    queue.Enqueue((newCoord, newdir, steps + 1, [.. seen, coord], score + newScore));
-                }
-            }
-            else
-            {
-                GridDirection[] directions = [dir.TurnLeft(), dir, dir.TurnRight()];
+                var directionCoords = GridDirection.Orthogonal
+                    .Select(o => (Direction: o, Coord: coord.Forward(o), Value: grid.ReadValueAt(coord.Forward(o)))).ToList();
                 
-                foreach (var newdir in directions)
-                {
-                    var newCoord = coord.Forward(newdir);
-                    
-                    if (!seen.Contains(newCoord))
-                    {
-                        if (!IsBlockedMoving(newdir, grid.ReadValueAt(newCoord)))
-                        {
-                            var newChar = GetChar(dir, newdir);
-                            var newScore = CalculateTime(coord, newChar);
-                            
-                            queue.Enqueue((newCoord, newdir, steps + 1, [.. seen, coord], score + newScore));
-                        }
-                    }
-                }
+                var connections = directionCoords
+                    .Where(o => o.Value != '.' && !IsBlockedMoving(o.Direction, o.Value))
+                    .ToHashSet();
+                
+                var possibleTargets = directionCoords.Where(o => o.Value == '.').ToList();
+
+                if (connections.Count != 1 || possibleTargets.Count > 2)
+                    continue;
+
+                var connection = connections.First();
+                var endedAt = FollowPath(grid, connection.Coord, connection.Direction);
+                if (possibleTargets.Select(o => o.Coord).ToHashSet().Contains(endedAt))
+                    possibleTargets = possibleTargets.Where(o => o.Coord != endedAt).ToList();
+
+                if (possibleTargets.Count != 1)
+                    continue;
+                
+                var c = GetCharForConnections(connection.Direction, possibleTargets.First().Direction);
+                grid.WriteValueAt(coord, c);
+                break;
             }
         }
 
-        throw new Exception("No path found");
+        return grid;
+    }
+
+    private Coord FollowPath(Grid<char> grid, Coord current, GridDirection dir)
+    {
+        while (grid.ReadValueAt(current) != '.')
+        {
+            dir = GetDirection(dir, grid.ReadValueAt(current));
+            current = current.Forward(dir);
+        }
+
+        return current;
     }
 
     private GridDirection GetDirection(GridDirection dir, char c)
@@ -164,33 +149,60 @@ public class Aoc202609 : AocPuzzle
         return c is '#' or '|' or 'J' or '7';
     }
 
-    private char GetChar(GridDirection dir, GridDirection newDir)
+    private char GetCharForConnections(GridDirection a, GridDirection b)
     {
-        if (dir == GridDirection.Up && newDir == GridDirection.Left)
-            return '7';
-        if (dir == GridDirection.Up && newDir == GridDirection.Up)
-            return '|';
-        if (dir == GridDirection.Up && newDir == GridDirection.Right)
-            return 'F';
-        if (dir == GridDirection.Right && newDir == GridDirection.Up)
-            return 'J';
-        if (dir == GridDirection.Right && newDir == GridDirection.Right)
-            return '-';
-        if (dir == GridDirection.Right && newDir == GridDirection.Down)
-            return '7';
-        if (dir == GridDirection.Down && newDir == GridDirection.Right)
-            return 'L';
-        if (dir == GridDirection.Down && newDir == GridDirection.Down)
-            return '|';
-        if (dir == GridDirection.Down && newDir == GridDirection.Left)
-            return 'J';
-        if (dir == GridDirection.Left && newDir == GridDirection.Down)
-            return 'F';
-        if (dir == GridDirection.Left && newDir == GridDirection.Left)
-            return '-';
-        if (dir == GridDirection.Left && newDir == GridDirection.Up)
-            return 'L';
-        throw new Exception("unknown dir");
+        if(a == b)
+            throw new Exception("Directions can't be equal");
+
+        if (a == GridDirection.Up)
+        {
+            if (b == GridDirection.Right)
+                return 'L';
+            
+            if (b == GridDirection.Down)
+                return '|';
+            
+            if (b == GridDirection.Left)
+                return 'J';
+        }
+        
+        if (a == GridDirection.Right)
+        {
+            if (b == GridDirection.Up)
+                return 'L';
+            
+            if (b == GridDirection.Down)
+                return 'F';
+            
+            if (b == GridDirection.Left)
+                return '-';
+        }
+        
+        if (a == GridDirection.Down)
+        {
+            if (b == GridDirection.Left)
+                return '7';
+            
+            if (b == GridDirection.Up)
+                return '|';
+            
+            if (b == GridDirection.Right)
+                return 'F';
+        }
+        
+        if (a == GridDirection.Left)
+        {
+            if (b == GridDirection.Up)
+                return 'J';
+            
+            if (b == GridDirection.Right)
+                return '-';
+            
+            if (b == GridDirection.Down)
+                return '7';
+        }
+
+        throw new Exception("Unknown combination");
     }
     
     private char GetChar(Grid<char> grid, Coord coord)
@@ -237,32 +249,6 @@ public class Aoc202609 : AocPuzzle
             return '-';
 
         return '.';
-    }
-
-    private IEnumerable<char> GetPossibleChars(Grid<char> grid, Coord coord)
-    {
-        var up = grid.ReadValueAt(coord.Up());
-        var right = grid.ReadValueAt(coord.Right());
-        var down = grid.ReadValueAt(coord.Down());
-        var left = grid.ReadValueAt(coord.Left());
-
-        if (!IsBlockedDown(up) && !IsBlockedLeft(right))
-            yield return 'L';
-
-        if (!IsBlockedLeft(right) && !IsBlockedUp(down))
-            yield return 'F';
-
-        if (!IsBlockedUp(down) && !IsBlockedRight(left))
-            yield return '7';
-
-        if (!IsBlockedRight(left) && !IsBlockedDown(up))
-            yield return 'J';
-
-        if (!IsBlockedDown(up) && !IsBlockedUp(down))
-            yield return '|';
-        
-        if (!IsBlockedLeft(right) && !IsBlockedRight(left))
-            yield return '-';
     }
 
     private bool CanConnectDown(char v) => v is 'F' or '7' or '|';

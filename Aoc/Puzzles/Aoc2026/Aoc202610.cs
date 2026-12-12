@@ -5,9 +5,8 @@ using Pzl.Tools.Strings;
 
 namespace Pzl.Aoc.Puzzles.Aoc2026;
 
+// Implemented AStar with a little help 268s -> 0.2s
 [Name("Icy Expanse")]
-[NeedsRewrite]
-[Comment("Part 2 268s")]
 public class Aoc202610 : AocPuzzle
 {
     [Puzzle("b70097ff23ee20232225522905c13926")]
@@ -76,35 +75,51 @@ public class Aoc202610 : AocPuzzle
 
         var startState = starts.Select(o => indices[o]).Order().ToArray();
         var targetState = targets.Select(o => indices[o]).Order().ToArray();
-        var seen = new HashSet<int[]>(new StateComparer()) { startState };
-        var queue = new Queue<(int[] Robots, int Steps)>();
-        queue.Enqueue((startState, 0));
-
+        
+        var distanceToTarget = new int[cells.Count];
+        Array.Fill(distanceToTarget, -1);
+        var queue = new Queue<int>(targetState);
+        foreach (var target in targetState)
+            distanceToTarget[target] = 0;
+        
         while (queue.Count > 0)
         {
-            var (robots, steps) = queue.Dequeue();
+            var cell = queue.Dequeue();
             for (var d = 0; d < dirs.Count; d++)
             {
-                var newState = new int[robots.Length];
-                for (var i = 0; i < robots.Length; i++)
-                {
-                    var to = moves[robots[i], d];
-                    newState[i] = to >= 0 ? to : robots[i];
-                }
-
-                Array.Sort(newState);
-                if (seen.Contains(newState))
+                var neighbor = moves[cell, d];
+                if (neighbor < 0 || distanceToTarget[neighbor] >= 0)
                     continue;
-
-                var newSteps = steps + 1;
-                if (newState.SequenceEqual(targetState))
-                    return newSteps;
-                seen.Add(newState);
-                queue.Enqueue((newState, newSteps));
+                
+                distanceToTarget[neighbor] = distanceToTarget[cell] + 1;
+                queue.Enqueue(neighbor);
             }
         }
 
-        return 0;
+        return AStar.BestCost(
+            startState,
+            Neighbors,
+            Heuristic,
+            state => state.SequenceEqual(targetState),
+            new StateComparer());
+
+        IEnumerable<(int[] Next, int Cost)> Neighbors(int[] state)
+        {
+            for (var d = 0; d < dirs.Count; d++)
+            {
+                var newState = new int[state.Length];
+                for (var i = 0; i < state.Length; i++)
+                {
+                    var to = moves[state[i], d];
+                    newState[i] = to >= 0 ? to : state[i];
+                }
+
+                Array.Sort(newState);
+                yield return (newState, 1);
+            }
+        }
+
+        int Heuristic(int[] state) => state.Select(robot => distanceToTarget[robot]).Prepend(0).Max();
     }
 
     private sealed class StateComparer : IEqualityComparer<int[]>

@@ -35,7 +35,7 @@ public class Aoc201918 : AocPuzzle
         return totalStepCount;
     }
 
-    private static IList<VaultKey> GetKeysFoundByOtherRobots(List<VaultKey> keys, IList<VaultKey> reachableKeys) => 
+    private static IList<VaultKey> GetKeysFoundByOtherRobots(List<VaultKey> keys, IList<VaultKey> reachableKeys) =>
         keys.Where(key => reachableKeys.All(o => o.Id != key.Id)).ToList();
 
     private int FindShortestPathFrom(
@@ -74,7 +74,7 @@ public class Aoc201918 : AocPuzzle
         return stepCounts.Count != 0 ? stepCounts.Min() : 0;
     }
 
-    private static IEnumerable<VaultKey> GetRemainingKeys(List<VaultKey> keys, IList<VaultKey> collectedKeys) => 
+    private static IEnumerable<VaultKey> GetRemainingKeys(List<VaultKey> keys, IList<VaultKey> collectedKeys) =>
         keys.Where(key => collectedKeys.All(o => o.Id != key.Id));
 
     private int FollowPath(
@@ -85,8 +85,8 @@ public class Aoc201918 : AocPuzzle
         IList<VaultKey> collectedKeys)
     {
         var stepCount = path.StepCount;
-        var newCollectedKeys = new List<VaultKey> { path.Target };
-        newCollectedKeys.AddRange(collectedKeys);
+        List<VaultKey> newCollectedKeys = [path.Target, .. collectedKeys];
+
         if (newCollectedKeys.Count < keys.Count)
         {
             var cacheKey = GetCacheKey(path.Target.Id, collectedKeys);
@@ -201,7 +201,7 @@ public class Aoc201918 : AocPuzzle
         return paths;
     }
 
-    private IList<VaultDoor> FilterDoors(IEnumerable<VaultDoor> blockingDoors, IList<VaultKey> reachableKeys) => 
+    private IList<VaultDoor> FilterDoors(IEnumerable<VaultDoor> blockingDoors, IList<VaultKey> reachableKeys) =>
         blockingDoors.Where(door => reachableKeys.Any(o => o.Id == char.ToLower(door.Id))).ToList();
 
     private IList<VaultPath> GetAllPaths(List<VaultKey> keys, Grid<char> grid, Coord startAddress)
@@ -237,10 +237,11 @@ public class Aoc201918 : AocPuzzle
         return paths;
     }
 
-    private IEnumerable<VaultDoor> FindBlockingDoors(List<VaultDoor> doors, IEnumerable<Coord> coords) => 
+    private IEnumerable<VaultDoor> FindBlockingDoors(List<VaultDoor> doors, IEnumerable<Coord> coords) =>
         coords.SelectMany(coord => doors.Where(door => door.Address.Equals(coord)));
 
     public record VaultDoor(char Id, Coord Address);
+
     public record VaultKey(char Id, Coord Address);
 
     public class VaultPath(VaultKey target, IList<Coord> coords, IList<char> keysNeeded)

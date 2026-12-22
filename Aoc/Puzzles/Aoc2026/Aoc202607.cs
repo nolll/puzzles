@@ -1,5 +1,4 @@
 using Pzl.Common;
-using Pzl.Tools.Grids.Grids2d;
 using Pzl.Tools.Numbers;
 using Pzl.Tools.Strings;
 
@@ -9,208 +8,137 @@ namespace Pzl.Aoc.Puzzles.Aoc2026;
 public class Aoc202607 : AocPuzzle
 {
     [Puzzle("eaf700b3b5eb940da7e73637b3407ade")]
-    public string Part1(string input)
-    {
-        var lines = input.Split(LineBreaks.Single);
-        var rules = new Dictionary<string, Rule>();
+    public string Part1(string input) => Solve(input, "SHOVEL");
 
-        foreach (var line in lines)
+    [Puzzle("e831b5bb0450ca9ec3d215ff9ab287d7")]
+    public string Part2(string input) => Solve(input, "X");
+
+    private string Solve(string input, string target)
+    {
+        var solved = Solve(Equations(ReadRules(input)));
+        var result = solved[target];
+
+        return $"{result.X},{result.Y}";
+    }
+
+    private abstract record Rule;
+    private sealed record AtRule(int X, int Y) : Rule;
+    private sealed record FromRule(int Dx, int Dy, string Other) : Rule;
+    private sealed record BetweenRule(string First, string Second) : Rule;
+    private sealed record Row(Dictionary<string, Rational> Terms, Rational X, Rational Y);
+
+    private static Rule ParseRule(string definition)
+    {
+        var words = definition.Split(' ');
+        if (words[0] == "at")
         {
-            var parts = line.Split(' ');
+            var (x, y) = Numbers.IntsFromString(words[1]);
+            return new AtRule(x, y);
+        }
+
+        if (words[0] == "between")
+            return new BetweenRule(words[1], words[3]);
+
+        var (dx, dy) = Numbers.IntsFromString(words[0]);
+        return new FromRule(dx, dy, words[2]);
+    }
+
+    private static Dictionary<string, List<Rule>> ReadRules(string input)
+    {
+        var rules = new Dictionary<string, List<Rule>>();
+        foreach (var line in input.Split(LineBreaks.Single))
+        {
+            var parts = line.Split(" is ", 2);
             var name = parts[0];
-            if (rules.ContainsKey(name))
+            rules.TryAdd(name, []);
+            rules[name].Add(ParseRule(parts[1]));
+        }
+
+        return rules;
+    }
+
+    private static void AddTerm(Dictionary<string, Rational> terms, string name, Rational amount) =>
+        terms[name] = terms.TryGetValue(name, out var current) ? current + amount : amount;
+
+    private static List<Row> Equations(Dictionary<string, List<Rule>> rules)
+    {
+        var rows = new List<Row>();
+        foreach (var (name, nameRules) in rules)
+        {
+            foreach (var rule in nameRules)
+            {
+                var terms = new Dictionary<string, Rational>();
+                AddTerm(terms, name, 1);
+                var (x, y) = (0, 0);
+                switch (rule)
+                {
+                    case AtRule at:
+                        (x, y) = (at.X, at.Y);
+                        break;
+                    case FromRule from:
+                        AddTerm(terms, from.Other, -1);
+                        (x, y) = (from.Dx, from.Dy);
+                        break;
+                    case BetweenRule between:
+                        AddTerm(terms, name, 1);
+                        AddTerm(terms, between.First, -1);
+                        AddTerm(terms, between.Second, -1);
+                        break;
+                }
+
+                rows.Add(new Row(terms, x, y));
+            }
+        }
+
+        return rows;
+    }
+
+    private static Row Subtract(Row row, Rational times, Row other)
+    {
+        var terms = new Dictionary<string, Rational>(row.Terms);
+        foreach (var (name, amount) in other.Terms)
+        {
+            AddTerm(terms, name, -times * amount);
+            if (terms[name].IsZero)
+                terms.Remove(name);
+        }
+
+        return new Row(terms, row.X - times * other.X, row.Y - times * other.Y);
+    }
+
+    private static Dictionary<string, Row> Solve(List<Row> rows)
+    {
+        var solved = new Dictionary<string, Row>();
+        foreach (var source in rows)
+        {
+            var row = source;
+            foreach (var name in row.Terms.Keys.ToList())
+            {
+                if (solved.TryGetValue(name, out var solvedRow) && row.Terms.ContainsKey(name))
+                    row = Subtract(row, row.Terms[name], solvedRow);
+            }
+
+            if (row.Terms.Count == 0)
+            {
+                if (!row.X.IsZero || !row.Y.IsZero)
+                    throw new InvalidOperationException($"The rules contradict each other: 0 = ({row.X}, {row.Y})");
                 continue;
-            
-            if (line.Contains(" is at "))
-            {
-                var (x, y) = Numbers.IntsFromString(parts.Last());
-                rules.Add(name, new ConcreteRule(new Coord(x, y)));
             }
-            else if (line.Contains(" between "))
+
+            var pivot = row.Terms.Keys.First();
+            var scale = row.Terms[pivot];
+            var normalized = new Row(row.Terms.ToDictionary(t => t.Key, t => t.Value / scale), row.X / scale, row.Y / scale);
+
+            foreach (var other in solved.Keys.ToList())
             {
-                rules.Add(name, new BetweenRule(rules, parts[3], parts[5]));
+                var otherRow = solved[other];
+                if (otherRow.Terms.TryGetValue(pivot, out var term))
+                    solved[other] = Subtract(otherRow, term, normalized);
             }
-            else
-            {
-                var (x, y) = Numbers.IntsFromString(parts[2]);
-                rules.Add(name, new RelativeRule(rules, parts.Last(), new Coord(x, y)));
-            }
+
+            solved[pivot] = normalized;
         }
 
-        return rules["SHOVEL"].Coord.Id;
-    }
-
-    [Puzzle("")]
-    public string Part2(string input)
-    {
-        var lines = input.Split(LineBreaks.Single).ToHashSet();
-        var dict = new Dictionary<string, Coord>();
-        
-        var removes = new HashSet<string>();
-        foreach (var line in lines)
-        {
-            if (line.Contains(" is at "))
-            {
-                var parts = line.Split(' ');
-                var name = parts[0];
-            
-                var (x, y) = Numbers.IntsFromString(parts.Last());
-                dict.Add(name, new Coord(x, y));
-                removes.Add(line);
-            }
-        }
-        
-        foreach (var line in removes)
-        {
-            lines.Remove(line);
-        }
-        
-        var pass = 0;
-        while (pass < 500)
-        {
-            removes = new HashSet<string>();
-            foreach (var line in lines)
-            {
-                var parts = line.Split(' ');
-                if (line.Contains(" between "))
-                {
-                    var between = parts[0];
-                    var left = parts[3];
-                    var right = parts[5];
-                    if (dict.ContainsKey(left) && dict.ContainsKey(right))
-                    {
-                        var leftCoord = dict[left];
-                        var rightCoord = dict[right];
-                        var maxx = Math.Max(leftCoord.X, rightCoord.X);
-                        var maxy = Math.Max(leftCoord.Y, rightCoord.Y);
-                        var minx = Math.Min(leftCoord.X, rightCoord.X);
-                        var miny = Math.Min(leftCoord.Y, rightCoord.Y);
-                        var diffx = maxx - minx;
-                        var diffy = maxy - miny;
-                        var resx = maxx - diffx / 2;
-                        var resy = maxy - diffy / 2;
-                        var newCoord = new Coord(resx, resy);
-                        dict.Add(between, newCoord);
-                        removes.Add(line);
-                    }
-                    else if (dict.ContainsKey(between) && dict.ContainsKey(right))
-                    {
-                        var betweenCoord = dict[between];
-                        var rightCoord = dict[right];
-                        var maxx = Math.Max(betweenCoord.X, rightCoord.X);
-                        var maxy = Math.Max(betweenCoord.Y, rightCoord.Y);
-                        var minx = Math.Min(betweenCoord.X, rightCoord.X);
-                        var miny = Math.Min(betweenCoord.Y, rightCoord.Y);
-                        var diffx = maxx - minx;
-                        var diffy = maxy - miny;
-                        var resx = maxx + diffx;
-                        var resy = maxy + diffy;
-                        var newCoord = new Coord(resx, resy);
-                        dict.Add(left, newCoord);
-                        removes.Add(line);
-                    }
-                    else if (dict.ContainsKey(between) && dict.ContainsKey(left))
-                    {
-                        var betweenCoord = dict[between];
-                        var leftCoord = dict[left];
-                        var maxx = Math.Max(betweenCoord.X, leftCoord.X);
-                        var maxy = Math.Max(betweenCoord.Y, leftCoord.Y);
-                        var minx = Math.Min(betweenCoord.X, leftCoord.X);
-                        var miny = Math.Min(betweenCoord.Y, leftCoord.Y);
-                        var diffx = maxx - minx;
-                        var diffy = maxy - miny;
-                        var resx = maxx + diffx;
-                        var resy = maxy + diffy;
-                        var newCoord = new Coord(resx, resy);
-                        dict.Add(right, newCoord);
-                        removes.Add(line);
-                    }
-                }
-                else if (line.Contains(" from "))
-                {
-                    var name = parts[0];
-                    var other = parts[4];
-                    var (dx, dy) = Numbers.IntsFromString(parts[2]);
-                    if (!dict.ContainsKey(name) && dict.ContainsKey(other))
-                    {
-                        var otherCoord = dict[other];
-                        var newCoord = new Coord(otherCoord.X + dx, otherCoord.Y + dy);
-                        dict.Add(name, newCoord);
-                        removes.Add(line);
-                    }
-                    
-                    name = parts[4];
-                    other = parts[0];
-                    if (!dict.ContainsKey(name) && dict.ContainsKey(other))
-                    {
-                        var otherCoord = dict[other];
-                        var newCoord = new Coord(otherCoord.X - dx, otherCoord.Y - dy);
-                        dict.Add(name, newCoord);
-                        removes.Add(line);
-                    }
-                }
-            }
-
-            foreach (var line in removes)
-            {
-                lines.Remove(line);
-            }
-            
-            pass++;
-        }
-        
-        return dict["X"].Id;
-    }
-
-    private abstract class Rule
-    {
-        public abstract Coord Coord { get; }
-    }
-
-    private class ConcreteRule(Coord coord) : Rule
-    {
-        public override Coord Coord => coord;
-    }
-
-    private class RelativeRule(Dictionary<string, Rule> rules, string other, Coord distance) : Rule
-    {
-        public override Coord Coord
-        {
-            get
-            {
-                if (!rules.TryGetValue(other, out var rule))
-                    return new Coord();
-                
-                var otherCoord = rule.Coord;
-                return new Coord(otherCoord.X + distance.X, otherCoord.Y + distance.Y);
-            }
-        }
-    }
-    
-    private class BetweenRule(Dictionary<string, Rule> rules, string from, string to) : Rule
-    {
-        public override Coord Coord
-        {
-            get
-            {
-                if (!rules.TryGetValue(from, out var fromRule))
-                    return new Coord();
-                
-                if (!rules.TryGetValue(to, out var toRule))
-                    return new Coord();
-
-                var fromCoord = fromRule.Coord;
-                var toCoord = toRule.Coord;
-                var maxx = Math.Max(fromCoord.X, toCoord.X);
-                var maxy = Math.Max(fromCoord.Y, toCoord.Y);
-                var minx = Math.Min(fromCoord.X, toCoord.X);
-                var miny = Math.Min(fromCoord.Y, toCoord.Y);
-                var diffx = maxx - minx;
-                var diffy = maxy - miny;
-                var resx = maxx - diffx / 2;
-                var resy = maxy - diffy / 2;
-                return new Coord(resx, resy);
-            }
-        }
+        return solved;
     }
 }
